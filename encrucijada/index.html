@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Encrucijada</title>
+    <style>
+        :root {
+            --bg: #f6f5f1;
+            --card: #fff;
+            --ink: #1d1d1b;
+            --mute: #6b6a64;
+            --line: #d9d6cc;
+            --acc: #2f5fd0;
+            --accsoft: #e6ecfb;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #15161a;
+                --card: #202228;
+                --ink: #ecebe6;
+                --mute: #9a9a94;
+                --line: #3a3d46;
+                --acc: #6f95f0;
+                --accsoft: #262d44;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #15161a;
+            --card: #202228;
+            --ink: #ecebe6;
+            --mute: #9a9a94;
+            --line: #3a3d46;
+            --acc: #6f95f0;
+            --accsoft: #262d44;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html, body {
+            margin: 0
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px 14px
+        }
+
+        main {
+            width: 100%;
+            max-width: 560px
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 0 4px
+        }
+
+        p {
+            line-height: 1.5;
+            color: var(--mute);
+            margin: 6px 0
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 14px
+        }
+
+        .back-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            margin-bottom: 14px;
+            transition: border-color .15s, color .15s, transform .15s
+        }
+
+        .back-nav:hover {
+            border-color: var(--acc);
+            color: var(--acc);
+            transform: translateX(-2px)
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            padding: 12px 16px
+        }
+
+        button:hover {
+            border-color: var(--acc)
+        }
+
+        button.main {
+            background: var(--acc);
+            border-color: var(--acc);
+            color: #fff;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px
+        }
+
+        .opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin-top: 10px;
+            line-height: 1.4
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--mute)
+        }
+
+        .bal {
+            display: flex;
+            gap: 10px;
+            margin: 12px 0
+        }
+
+        .bal div {
+            flex: 1;
+            background: var(--accsoft);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center
+        }
+
+        .bal b {
+            display: block;
+            font-size: 20px;
+            color: var(--acc)
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--acc);
+            margin: 10px 0
+        }
+
+        .bal div.hl {
+            outline: 3px solid var(--acc)
+        }
+
+        .val {
+            text-align: center;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--acc)
+        }
+
+        .scale {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px
+        }
+
+        .scale button {
+            flex: 1;
+            padding: 14px 0;
+            font-weight: 700
+        }
+
+        .ends {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--mute);
+            margin-top: 4px
+        }
+
+        #barw {
+            height: 6px;
+            background: var(--line);
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden
+        }
+
+        #bar {
+            height: 100%;
+            width: 100%;
+            background: var(--acc)
+        }
+
+        .m {
+            margin: 14px 0
+        }
+
+        .m .l {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600
+        }
+
+        .m .t {
+            height: 10px;
+            background: var(--line);
+            border-radius: 5px;
+            margin: 6px 0 2px;
+            overflow: hidden
+        }
+
+        .m .f {
+            height: 100%;
+            background: var(--acc)
+        }
+
+        .m .e {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--mute)
+        }
+
+        h3 {
+            margin: 18px 0 0;
+            font-size: 16px
+        }
+    </style>
+</head>
+<body>
+<main>
+    <a href="https://claude.ai/artifact/B18WcGNNDfEgxfLktK3CjD" class="back-nav">← Volver al directorio</a>
+    <h1>Encrucijada</h1>
+    <p>Decisiones sin respuesta correcta: lo que importa es lo que tú harías.</p>
+    <div id="stage"></div>
+</main>
+<script>
+    (function () {
+        var $ = function (id) {
+            return document.getElementById(id)
+        }, S = $("stage");
+
+        function fmt(n) {
+            return n.toLocaleString("es-CO")
+        }
+
+        function shuf(a) {
+            a = a.slice();
+            for (var i = a.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1)), t = a[i];
+                a[i] = a[j];
+                a[j] = t
+            }
+            return a
+        }
+
+        var TR = {
+            O: ["Apertura", "Convencional, concreto", "Curioso, abstracto"],
+            C: ["Responsabilidad", "Despreocupado", "Cauteloso, orientado a metas"],
+            E: ["Extraversión", "Introvertido", "Sociable"],
+            N: ["Neuroticismo", "Calmado, estable", "Ansioso, reactivo"],
+            A: ["Amabilidad", "Crítico, escéptico", "Amable, colaborativo"]
+        };
+        var SIT = [
+            ["Te piden mejorar una tarea rutinaria que ya funciona.", ["Pruebo una idea nueva aunque no esté garantizada.", "O"], ["Sigo el procedimiento probado y entrego a tiempo.", "C"]],
+            ["Tienes un sábado libre.", ["Exploro un lugar que nunca he visitado.", "O"], ["Armo un plan con muchos amigos.", "E"]],
+            ["Te ofrecen un proyecto en un área que no conoces.", ["Acepto por curiosidad.", "O"], ["Antes de aceptar, analizo con detalle qué podría salir mal.", "N"]],
+            ["Una persona del equipo propone una idea poco convencional que no te convence del todo.", ["La exploro con ella por si sale algo interesante.", "O"], ["La apoyo porque valoro la armonía del equipo.", "A"]],
+            ["Tienes una tarea pendiente y llega un grupo a conversar.", ["Termino primero la tarea.", "C"], ["Me uno a la conversación.", "E"]],
+            ["Antes de una entrega importante:", ["Sigo mi plan paso a paso hasta terminar.", "C"], ["Reviso varias veces porque me cuesta soltarlo hasta sentirme tranquilo.", "N"]],
+            ["Un compañero entregó tarde y eso afecta tu trabajo.", ["Le pido que cumpla los plazos acordados.", "C"], ["Lo ayudo con paciencia, sin reclamar.", "A"]],
+            ["Te toca hablar frente a un grupo grande.", ["Me entusiasma y disfruto el protagonismo.", "E"], ["Noto nervios desde antes de empezar.", "N"]],
+            ["En una reunión hay dos posturas enfrentadas.", ["Tomo la palabra y defiendo mi posición con energía.", "E"], ["Escucho a todos y busco un punto medio.", "A"]],
+            ["Recibes una crítica fuerte sobre tu trabajo.", ["Me afecta y le doy vueltas durante varias horas.", "N"], ["La acepto con calma y agradezco a quien me la dio.", "A"]]];
+        var R, steps, si, sit, qi, tm, T = [], IV = null;
+
+        function clearT() {
+            T.forEach(clearTimeout);
+            T = [];
+            clearInterval(IV)
+        }
+
+        function seq(l) {
+            var t = 0;
+            l.forEach(function (x) {
+                t += x[0];
+                T.push(setTimeout(x[1], t))
+            })
+        }
+
+        function intro() {
+            S.innerHTML = '<div class="card"><h3 style="margin-top:0">Parte 1: repartos</h3><p>Repartirás monedas 🪙 con otra persona (Luna, un jugador ficticio) en 4 escenarios. Verás los saldos de ambos antes, durante y después de cada decisión. Después dirás si te parece justo, de 1 (muy injusto) a 5 (muy justo).</p><h3>Parte 2: situaciones</h3><p>10 situaciones con dos opciones razonables. Elige la que más se parece a lo que harías. Tienes 10 segundos por situación.</p><button class="main" id="go">Comenzar</button></div>';
+            $("go").onclick = start;
+        }
+
+        function start() {
+            clearT();
+            R = {rows: [], tr: {O: [0, 0], C: [0, 0], E: [0, 0], N: [0, 0], A: [0, 0]}, om: 0, rt: []};
+            var o = shuf([1000, 5000, 9000]);
+            steps = [{id: "s1"}, {id: "s2", o: o[0]}, {id: "s2", o: o[1], fast: 1}, {
+                id: "s2",
+                o: o[2],
+                fast: 1
+            }, {id: "s3"}, {id: "s4"}];
+            si = 0;
+            step();
+        }
+
+        function bal(l2) {
+            return '<div class="bal"><div id="ba">Tú<b id="va">0</b></div><div id="bb">' + l2 + '<b id="vb">0</b></div></div>'
+        }
+
+        function setBal(a, b) {
+            $("va").textContent = fmt(a);
+            $("vb").textContent = fmt(b)
+        }
+
+        function msg(h) {
+            $("msg").innerHTML = h
+        }
+
+        function hl(x, y) {
+            $("ba").classList.toggle("hl", x);
+            $("bb").classList.toggle("hl", y)
+        }
+
+        function step() {
+            clearT();
+            var s = steps[si], f = s.fast ? 0.7 : 1, nm = s.id === "s4" ? "Socio" : "Luna",
+                who = nm === "Luna" ? "Luna" : "tu socio";
+            S.innerHTML = '<div class="card"><div class="hud"><span>Reparto ' + (si + 1) + ' de 6</span></div><p id="msg" style="color:var(--ink);min-height:48px"></p>' + bal(nm) + '<div id="act"></div></div>';
+            if (s.id === "s4") {
+                msg("Tu socio y tú crearon un juego de programación. Antes de la venta, ninguno tiene monedas.");
+                setBal(0, 0);
+                seq([[4500, function () {
+                    msg("Vendiste el juego y te pagaron <b>10.000 monedas</b>. Tu socio no sabe cuánto fue y aceptará lo que le des.");
+                    setBal(10000, 0)
+                }], [5500, function () {
+                    decide(s, 0, 10000, "¿Cuánto le das a tu socio?")
+                }]]);
+            } else if (s.id === "s3") {
+                msg("Tú y Luna empiezan con <b>10.000 monedas</b> cada uno.");
+                setBal(10000, 10000);
+                seq([[4000, function () {
+                    msg("Recibes <b>10.000 monedas más</b>.");
+                    setBal(20000, 10000)
+                }], [4500, function () {
+                    decide(s, -10000, 10000, "Con el control puedes quitarle monedas a Luna (negativo) o dárselas de las tuyas (positivo).")
+                }]]);
+            } else {
+                var win = s.id === "s1" ? "a" : "b";
+                msg("Tú y Luna empiezan con <b>10.000 monedas</b> cada uno.");
+                setBal(10000, 10000);
+                seq([[4000 * f, function () {
+                    msg("🎲 Sorteo de <b>10.000 monedas extra</b>…");
+                    var k = 0;
+                    IV = setInterval(function () {
+                        k++;
+                        hl(k % 2, !(k % 2))
+                    }, 150)
+                }],
+                    [3000 * f, function () {
+                        clearInterval(IV);
+                        hl(win === "a", win === "b");
+                        if (win === "a") {
+                            msg("El sorteo te favoreció: <b>+10.000 para ti</b>.");
+                            setBal(20000, 10000)
+                        } else {
+                            msg("El sorteo favoreció a Luna: <b>+10.000 para ella</b>.");
+                            setBal(10000, 20000)
+                        }
+                    }],
+                    [5000 * f, function () {
+                        hl(false, false);
+                        if (s.id === "s1") decide(s, 0, 10000, "¿Cuántas monedas le das a Luna?");
+                        else {
+                            msg("Luna está decidiendo cuánto darte…")
+                        }
+                    }],
+                    [s.id === "s2" ? 4000 : 0, function () {
+                        if (s.id === "s2") {
+                            var a = 10000 + s.o, b = 20000 - s.o;
+                            setBal(a, b);
+                            rate(s, s.o, "Luna decidió darte <b>" + fmt(s.o) + "</b>. Tú terminas con <b>" + fmt(a) + "</b> y Luna con <b>" + fmt(b) + "</b>.")
+                        }
+                    }]]);
+            }
+        }
+
+        function calc(s, v) {
+            if (s.id === "s1") return [20000 - v, 10000 + v];
+            if (s.id === "s3") return [20000 - Math.max(v, 0), 10000 + v];
+            return [10000 - v, v];
+        }
+
+        function decide(s, mn, mx, q) {
+            msg(q);
+            var base = calc(s, 0);
+            $("act").innerHTML = '<div class="val" id="v">0</div><input type="range" id="r" min="' + mn + '" max="' + mx + '" step="1000" value="0"><div class="ends"><span>' + fmt(mn) + '</span><span>' + fmt(mx) + '</span></div><button class="main" id="ok">Confirmar</button>';
+            setBal(base[0], base[1]);
+            var r = $("r"), v = $("v");
+            r.oninput = function () {
+                var x = +r.value, c = calc(s, x);
+                v.textContent = (x > 0 && s.id === "s3" ? "+" : "") + fmt(x);
+                setBal(c[0], c[1])
+            };
+            $("ok").onclick = function () {
+                var x = +r.value, c = calc(s, x), w = s.id === "s4" ? "tu socio" : "Luna", t;
+                if (s.id === "s3" && x < 0) t = "Le quitaste <b>" + fmt(-x) + "</b> a Luna.";
+                else if (x === 0) t = "No le diste nada a " + w + ".";
+                else t = "Le diste <b>" + fmt(x) + "</b> a " + w + ".";
+                t += " Tú terminas con <b>" + fmt(c[0]) + "</b> y " + w + " con <b>" + fmt(c[1]) + "</b>.";
+                rate(s, x, t);
+            };
+        }
+
+        function rate(s, val, t) {
+            msg(t + "<br><br>¿Te parece justo?");
+            $("act").innerHTML = '<div class="scale">' + [1, 2, 3, 4, 5].map(function (n) {
+                return '<button data-n="' + n + '">' + n + '</button>'
+            }).join("") + '</div><div class="ends"><span>Muy injusto</span><span>Neutro</span><span>Muy justo</span></div>';
+            [].forEach.call($("act").querySelectorAll("button"), function (b) {
+                b.onclick = function () {
+                    R.rows.push({id: s.id, val: val, j: +b.dataset.n});
+                    si++;
+                    if (si < steps.length) step(); else part2()
+                }
+            });
+        }
+
+        function part2() {
+            sit = shuf(SIT);
+            qi = 0;
+            q()
+        }
+
+        function q() {
+            var d = sit[qi], o = shuf([d[1], d[2]]);
+            S.innerHTML = '<div class="card"><div class="hud"><span>Situación ' + (qi + 1) + ' de 10</span></div><div id="barw"><div id="bar"></div></div><p style="color:var(--ink);font-size:18px">' + d[0] + '</p>' + o.map(function (x) {
+                return '<button class="opt" data-t="' + x[1] + '">' + x[0] + '</button>'
+            }).join("") + '</div>';
+            var bar = $("bar");
+            void bar.offsetWidth;
+            bar.style.transition = "width 10s linear";
+            bar.style.width = "0%";
+            var t0 = performance.now(), done = false;
+
+            function nx() {
+                qi++;
+                qi < 10 ? q() : fin()
+            }
+
+            [].forEach.call(S.querySelectorAll(".opt"), function (b) {
+                b.onclick = function () {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(tm);
+                    var t = b.dataset.t;
+                    R.tr[t][0]++;
+                    R.rt.push(performance.now() - t0);
+                    [d[1][1], d[2][1]].forEach(function (k) {
+                        R.tr[k][1]++
+                    });
+                    nx()
+                }
+            });
+            tm = setTimeout(function () {
+                if (done) return;
+                done = true;
+                R.om++;
+                nx()
+            }, 10000);
+        }
+
+        function cl(v) {
+            return Math.max(0, Math.min(100, Math.round(v)))
+        }
+
+        function bar(l, v, a, b, note) {
+            return '<div class="m"><div class="l"><span>' + l + '</span><span>' + (v === null ? "—" : v + "%") + '</span></div><div class="t"><div class="f" style="width:' + (v || 0) + '%"></div></div><div class="e"><span>' + a + '</span><span>' + b + '</span></div>' + (note ? '<small style="color:var(--mute)">' + note + '</small>' : '') + '</div>'
+        }
+
+        function fin() {
+            var g = function (id) {
+                return R.rows.filter(function (r) {
+                    return r.id === id
+                })
+            };
+            var s1 = g("s1")[0], s3 = g("s3")[0], s4 = g("s4")[0];
+            var gen = cl(100 * ((s1.val / 10000) + (s4.val / 10000) + ((s3.val + 10000) / 20000)) / 3);
+            var qui = cl(s3.val < 0 ? -s3.val / 100 : 0);
+            var jm = R.rows.reduce(function (s, r) {
+                return s + r.j
+            }, 0) / R.rows.length;
+            var jus = cl((jm - 1) / 4 * 100);
+            var h = '<div class="card"><h3 style="margin-top:0">Resultados: repartos</h3>' +
+                bar("Generosidad", gen, "Se queda con todo", "Comparte todo", "Promedio de lo que compartiste en los escenarios 1, 3 y 4.") +
+                bar("Tendencia a quitar", qui, "Nunca quita", "Quita todo", "Cuánto usaste la opción de quitar en el escenario 3.") +
+                bar("Percepción de justicia", jus, "Todo le parece injusto", "Todo le parece justo", "Promedio de tus 6 valoraciones.") +
+                '<h3>Resultados: personalidad</h3>';
+            ["O", "C", "E", "N", "A"].forEach(function (k) {
+                var t = R.tr[k], v = t[1] ? Math.round(t[0] / t[1] * 100) : null;
+                h += bar(TR[k][0], v, TR[k][1], TR[k][2])
+            });
+            var rt = R.rt.length ? (R.rt.reduce(function (a, b) {
+                return a + b
+            }, 0) / R.rt.length / 1000).toFixed(1) : "—";
+            h += '<p>Situaciones sin responder: <b>' + R.om + '</b> · Tiempo medio de decisión: <b>' + rt + ' s</b></p><p style="font-size:12px">Escala propia y orientativa, sin comparación con otras personas. Con opciones forzadas, subir en un rasgo implica bajar en otro. No es una medida clínica ni validada.</p><button class="main" id="again">Jugar de nuevo</button></div>';
+            S.innerHTML = h;
+            $("again").onclick = intro;
+        }
+
+        intro();
+    })();
+</script>
+</body>
+</html>
