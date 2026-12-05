@@ -1,522 +1,187 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Arriba y Abajo</title>
-    <style>
-        :root {
-            --bg: #f6f5f1;
-            --card: #fff;
-            --ink: #1d1d1b;
-            --mute: #6b6a64;
-            --line: #d9d6cc;
-            --acc: #2f5fd0;
-            --ok: #1f8a4c;
-            --bad: #c23b31;
-            --shape: #2f5fd0;
-            --dot: #fff;
-            box-sizing: border-box;
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px)
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) {
-                --bg: #15161a;
-                --card: #202228;
-                --ink: #ecebe6;
-                --mute: #9a9a94;
-                --line: #3a3d46;
-                --acc: #6f95f0;
-                --ok: #4cc17f;
-                --bad: #ef6f65;
-                --shape: #6f95f0;
-                --dot: #15161a;
-                color-scheme: dark
-            }
-        }
-
-        :root[data-theme="dark"] {
-            --bg: #15161a;
-            --card: #202228;
-            --ink: #ecebe6;
-            --mute: #9a9a94;
-            --line: #3a3d46;
-            --acc: #6f95f0;
-            --ok: #4cc17f;
-            --bad: #ef6f65;
-            --shape: #6f95f0;
-            --dot: #15161a;
-            color-scheme: dark
-        }
-
-        * {
-            box-sizing: border-box
-        }
-
-        html, body {
-            margin: 0
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--ink);
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            padding: 20px 14px
-        }
-
-        main {
-            width: 100%;
-            max-width: 520px
-        }
-
-        h1 {
-            font-size: 26px;
-            margin: 0 0 4px
-        }
-
-        p {
-            line-height: 1.5;
-            color: var(--mute);
-            margin: 6px 0
-        }
-
-        .card {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            padding: 18px;
-            margin-top: 14px
-        }
-
-        .rules li {
-            margin: 6px 0;
-            color: var(--ink);
-            line-height: 1.45
-        }
-
-        .opts {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin: 10px 0
-        }
-
-        button {
-            font: inherit;
-            cursor: pointer;
-            border-radius: 10px;
-            border: 1px solid var(--line);
-            background: var(--card);
-            color: var(--ink);
-            padding: 10px 16px
-        }
-
-        button.sel {
-            border-color: var(--acc);
-            background: var(--acc);
-            color: #fff
-        }
-
-        button.main {
-            background: var(--acc);
-            border-color: var(--acc);
-            color: #fff;
-            font-weight: 600;
-            width: 100%;
-            padding: 12px;
-            margin-top: 6px
-        }
-
-        .hud {
-            display: flex;
-            justify-content: space-between;
-            font-size: 14px;
-            color: var(--mute);
-            margin-bottom: 8px
-        }
-
-        #box {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1/1.1;
-            border: 2px solid var(--ink);
-            border-radius: 8px;
-            background: var(--card);
-            overflow: hidden
-        }
-
-        .half {
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center
-        }
-
-        #top {
-            top: 0
-        }
-
-        #bot {
-            bottom: 0
-        }
-
-        #box::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 50%;
-            border-top: 2px solid var(--ink)
-        }
-
-        .tag {
-            position: absolute;
-            left: 8px;
-            font-size: 11px;
-            color: var(--mute);
-            letter-spacing: .04em
-        }
-
-        #top .tag {
-            top: 6px
-        }
-
-        #bot .tag {
-            bottom: 6px
-        }
-
-        svg.fig {
-            width: 46%;
-            max-width: 150px;
-            height: auto
-        }
-
-        .fix {
-            font-size: 28px;
-            color: var(--mute)
-        }
-
-        .keys {
-            display: flex;
-            gap: 10px;
-            margin-top: 12px
-        }
-
-        .keys button {
-            flex: 1;
-            font-size: 20px;
-            font-weight: 700;
-            padding: 14px
-        }
-
-        .flash-ok {
-            box-shadow: 0 0 0 4px var(--ok) inset
-        }
-
-        .flash-bad {
-            box-shadow: 0 0 0 4px var(--bad) inset
-        }
-
-        .big {
-            font-size: 56px;
-            font-weight: 700;
-            color: var(--acc);
-            margin: 4px 0
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 8px
-        }
-
-        td {
-            padding: 6px 0;
-            border-bottom: 1px solid var(--line)
-        }
-
-        td:last-child {
-            text-align: right;
-            font-weight: 600
-        }
-
-        #barw {
-            height: 6px;
-            background: var(--line);
-            border-radius: 3px;
-            margin-top: 8px;
-            overflow: hidden
-        }
-
-        #bar {
-            height: 100%;
-            width: 100%;
-            background: var(--acc)
-        }
-
-        .hide {
-            display: none
-        }
-
-        .back-nav {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 8px 14px;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--ink);
-            text-decoration: none;
-            margin-bottom: 14px;
-            transition: border-color .15s, color .15s, transform .15s;
-        }
-
-        .back-nav:hover {
-            border-color: var(--acc);
-            color: var(--acc);
-            transform: translateX(-2px);
-        }
-
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arriba y Abajo</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#6b6a64;--line:#d9d6cc;--acc:#2f5fd0;--ok:#1f8a4c;--bad:#c23b31;--shape:#2f5fd0;--dot:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--card:#202228;--ink:#ecebe6;--mute:#9a9a94;--line:#3a3d46;--acc:#6f95f0;--ok:#4cc17f;--bad:#ef6f65;--shape:#6f95f0;--dot:#15161a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--card:#202228;--ink:#ecebe6;--mute:#9a9a94;--line:#3a3d46;--acc:#6f95f0;--ok:#4cc17f;--bad:#ef6f65;--shape:#6f95f0;--dot:#15161a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px 14px}
+main{width:100%;max-width:520px}
+h1{font-size:26px;margin:0 0 4px}
+p{line-height:1.5;color:var(--mute);margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.rules li{margin:6px 0;color:var(--ink);line-height:1.45}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px}
+button.sel{border-color:var(--acc);background:var(--acc);color:#fff}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;width:100%;padding:12px;margin-top:6px}
+.hud{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:8px}
+#box{position:relative;width:100%;aspect-ratio:1/1.1;border:2px solid var(--ink);border-radius:8px;background:var(--card);overflow:hidden}
+.half{position:absolute;left:0;right:0;height:50%;display:flex;align-items:center;justify-content:center}
+#top{top:0}#bot{bottom:0}
+#box::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid var(--ink)}
+.tag{position:absolute;left:8px;font-size:11px;color:var(--mute);letter-spacing:.04em}
+#top .tag{top:6px}#bot .tag{bottom:6px}
+svg.fig{width:46%;max-width:150px;height:auto}
+.fix{font-size:28px;color:var(--mute)}
+#barw{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}#bar{height:100%;width:100%;background:var(--acc)}
+.keys{display:flex;gap:10px;margin-top:12px}
+.keys button{flex:1;font-size:20px;font-weight:700;padding:14px}
+.flash-ok{box-shadow:0 0 0 4px var(--ok) inset}.flash-bad{box-shadow:0 0 0 4px var(--bad) inset}
+.big{font-size:56px;font-weight:700;color:var(--acc);margin:4px 0}
+.m{margin:12px 0}.m .l{display:flex;justify-content:space-between;font-weight:600}
+.m .t{height:10px;background:var(--line);border-radius:5px;margin:6px 0 2px;overflow:hidden}.m .f{height:100%;background:var(--acc)}
+.m small{color:var(--mute)}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:6px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:600}
+.back-nav{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;margin-bottom:14px;transition:border-color .15s,color .15s,transform .15s}
+.back-nav:hover{border-color:var(--acc);color:var(--acc);transform:translateX(-2px)}
+.hide{display:none}
+</style>
 </head>
 <body>
 <main>
-    <a href="../" class="back-nav">← Volver al directorio</a>
-    <h1>Arriba y Abajo</h1>
-    <p>Actividad de reglas cambiantes: la regla depende de dónde aparece la figura.</p>
+<a href="https://claude.ai/artifact/B18WcGNNDfEgxfLktK3CjD" class="back-nav">← Volver al directorio</a>
+<h1>Arriba y Abajo</h1>
+<p>Actividad de reglas cambiantes: la regla depende de dónde aparece la figura.</p>
 
-    <section id="start" class="card">
-        <ul class="rules">
-            <li><b>Figura arriba:</b> mira la <b>forma</b>. Triángulo → <b>A</b>, círculo → <b>S</b>.</li>
-            <li><b>Figura abajo:</b> cuenta las <b>estrellas</b>. 2 estrellas → <b>A</b>, 3 estrellas → <b>S</b>.</li>
-        </ul>
-        <p>Ignora la otra característica. La figura desaparece sola: empieza en 3 s y el tiempo baja progresivamente
-            hasta 1 s. Si no respondes a tiempo, ese intento no suma punto.</p>
-        <p><b style="color:var(--ink)">Número de intentos</b></p>
-        <div class="opts" id="opts"></div>
-        <button class="main" id="go">Comenzar</button>
-    </section>
+<section id="start" class="card">
+<ul class="rules">
+<li><b>Figura arriba:</b> mira la <b>forma</b>. Triángulo → <b>B</b>, círculo → <b>N</b>.</li>
+<li><b>Figura abajo:</b> cuenta las <b>estrellas</b>. 2 estrellas → <b>B</b>, 3 estrellas → <b>N</b>.</li>
+</ul>
+<p>Ignora la otra característica. Cada figura dura 2 segundos y desaparece sola. Si no respondes a tiempo, ese intento no suma punto.</p>
+<p><b style="color:var(--ink)">Número de intentos</b></p>
+<div class="opts" id="opts"></div>
+<p style="font-size:13px">Con pocos intentos las métricas son menos fiables.</p>
+<button class="main" id="go">Comenzar</button>
+</section>
 
-    <section id="game" class="hide">
-        <div class="hud"><span id="cnt">1 / 10</span><span id="sc">Aciertos: 0</span></div>
-        <div id="box">
-            <div class="half" id="top"><span class="tag">ARRIBA · FORMA</span></div>
-            <div class="half" id="bot"><span class="tag">ABAJO · ESTRELLAS</span></div>
-        </div>
-        <div id="barw">
-            <div id="bar"></div>
-        </div>
-        <div class="keys">
-            <button data-k="b">A</button>
-            <button data-k="n">S</button>
-        </div>
-        <p style="text-align:center;font-size:13px">Usa el teclado (A / S) o toca los botones.</p>
-    </section>
+<section id="game" class="hide">
+<div class="hud"><span id="cnt"></span><span id="sc"></span></div>
+<div id="box">
+<div class="half" id="top"><span class="tag">ARRIBA · FORMA</span></div>
+<div class="half" id="bot"><span class="tag">ABAJO · ESTRELLAS</span></div>
+</div>
+<div id="barw"><div id="bar"></div></div>
+<div class="keys"><button data-k="b">B</button><button data-k="n">N</button></div>
+<p style="text-align:center;font-size:13px">Usa el teclado (B / N) o toca los botones.</p>
+</section>
 
-    <section id="end" class="card hide">
-        <p style="margin:0">Porcentaje de aciertos</p>
-        <div class="big" id="pct"></div>
-        <table id="tbl"></table>
-        <button class="main" id="again">Jugar de nuevo</button>
-    </section>
+<section id="end" class="card hide">
+<p style="margin:0">Porcentaje de aciertos</p>
+<div class="big" id="pct"></div>
+<div id="mets"></div>
+<table id="tbl"></table>
+<p style="font-size:12px;margin-top:12px">Las barras usan una escala propia y orientativa, sin comparación con otras personas. No son una medida clínica ni validada.</p>
+<button class="main" id="again">Jugar de nuevo</button>
+</section>
 </main>
 
 <script>
-    (function () {
-        var N = 10, trials = [], i = 0, hits = 0, t0 = 0, active = false, log = [], tm = null, T_MAX = 3000,
-            T_MIN = 1000;
-
-        function limit(k) {
-            var v = N > 1 ? T_MAX - (T_MAX - T_MIN) * k / (N - 1) : T_MAX;
-            return Math.round(v / 50) * 50
-        }
-
-        var $ = function (id) {
-            return document.getElementById(id)
-        };
-        var opts = $("opts");
-        [10, 20, 30, 40].forEach(function (n) {
-            var b = document.createElement("button");
-            b.textContent = n;
-            if (n === N) b.className = "sel";
-            b.onclick = function () {
-                N = n;
-                [].forEach.call(opts.children, function (c) {
-                    c.className = ""
-                });
-                b.className = "sel"
-            };
-            opts.appendChild(b);
-        });
-
-        function rnd(a) {
-            return a[Math.floor(Math.random() * a.length)]
-        }
-
-        function star(cx, cy, R) {
-            var r = R * 0.45, p = [];
-            for (var k = 0; k < 10; k++) {
-                var a = -Math.PI / 2 + k * Math.PI / 5, d = k % 2 ? r : R;
-                p.push((cx + d * Math.cos(a)).toFixed(1) + "," + (cy + d * Math.sin(a)).toFixed(1))
-            }
-            return '<polygon points="' + p.join(" ") + '" fill="var(--dot)"/>'
-        }
-
-        function figure(shape, dots) {
-            var s = '<svg class="fig" viewBox="0 0 100 100" aria-hidden="true">', tri = shape === "triangulo";
-            s += tri
-                ? '<polygon points="50,6 94,90 6,90" fill="var(--shape)"/>'
-                : '<circle cx="50" cy="50" r="44" fill="var(--shape)"/>';
-            var p = tri ? (dots === 2 ? [[38, 68], [62, 68]] : [[50, 50], [36, 74], [64, 74]])
-                : (dots === 2 ? [[38, 50], [62, 50]] : [[50, 34], [36, 60], [64, 60]]);
-            p.forEach(function (q) {
-                s += star(q[0], q[1], 10)
-            });
-            return s + '</svg>';
-        }
-
-        function expected(t) {
-            if (t.pos === "top") return t.shape === "triangulo" ? "a" : "s";
-            return t.dots === 2 ? "a" : "s";
-        }
-
-        function clear() {
-            $("top").querySelectorAll(".fig,.fix").forEach(function (e) {
-                e.remove()
-            });
-            $("bot").querySelectorAll(".fig,.fix").forEach(function (e) {
-                e.remove()
-            })
-        }
-
-        function put(pos, html) {
-            var d = document.createElement("div");
-            d.innerHTML = html;
-            $(pos === "top" ? "top" : "bot").appendChild(d.firstChild)
-        }
-
-        function start() {
-            trials = [];
-            for (var k = 0; k < N; k++) trials.push({
-                pos: rnd(["top", "bot"]),
-                shape: rnd(["triangulo", "circulo"]),
-                dots: rnd([2, 3])
-            });
-            i = 0;
-            hits = 0;
-            log = [];
-            $("start").classList.add("hide");
-            $("end").classList.add("hide");
-            $("game").classList.remove("hide");
-            next();
-        }
-
-        function next() {
-            clear();
-            active = false;
-            $("cnt").textContent = (i + 1) + " / " + N;
-            $("sc").textContent = "Aciertos: " + hits;
-            put("top", '<span class="fix">+</span>');
-            put("bot", '<span class="fix">+</span>');
-            setTimeout(function () {
-                clear();
-                var t = trials[i];
-                put(t.pos, figure(t.shape, t.dots));
-                var lim = limit(i), bar = $("bar");
-                bar.style.transition = "none";
-                bar.style.width = "100%";
-                void bar.offsetWidth;
-                bar.style.transition = "width " + lim + "ms linear";
-                bar.style.width = "0%";
-                t0 = performance.now();
-                active = true;
-                tm = setTimeout(function () {
-                    if (active) {
-                        clear();
-                        answer(null)
-                    }
-                }, lim);
-            }, 600);
-        }
-
-        function answer(k) {
-            if (!active) return;
-            active = false;
-            clearTimeout(tm);
-            var rt = performance.now() - t0, t = trials[i], ok = (k !== null && k === expected(t));
-            if (ok) hits++;
-            log.push({pos: t.pos, ok: ok, rt: rt, miss: k === null});
-            var box = $("box");
-            box.classList.add(ok ? "flash-ok" : "flash-bad");
-            setTimeout(function () {
-                box.classList.remove("flash-ok", "flash-bad");
-                i++;
-                if (i < N) next(); else finish();
-            }, 250);
-        }
-
-        function stat(pos) {
-            var a = log.filter(function (x) {
-                return !pos || x.pos === pos
-            });
-            var h = a.filter(function (x) {
-                return x.ok
-            }).length;
-            var r = a.filter(function (x) {
-                return !x.miss
-            });
-            var rt = r.length ? Math.round(r.reduce(function (s, x) {
-                return s + x.rt
-            }, 0) / r.length) : 0;
-            return {n: a.length, h: h, rt: rt};
-        }
-
-        function finish() {
-            $("game").classList.add("hide");
-            $("end").classList.remove("hide");
-            var all = stat(), tp = stat("top"), bt = stat("bot");
-            $("pct").textContent = Math.round(hits / N * 100) + "%";
-
-            function row(a, b) {
-                return "<tr><td>" + a + "</td><td>" + b + "</td></tr>"
-            }
-
-            $("tbl").innerHTML =
-                row("Aciertos", hits + " de " + N) +
-                row("Sin responder (tiempo agotado)", log.filter(function (x) {
-                    return x.miss
-                }).length) +
-                row("Tiempo medio de respuesta", all.rt + " ms") +
-                row("Arriba (forma)", tp.h + " / " + tp.n + " · " + tp.rt + " ms") +
-                row("Abajo (estrellas)", bt.h + " / " + bt.n + " · " + bt.rt + " ms");
-        }
-
-        document.addEventListener("keydown", function (e) {
-            var k = e.key.toLowerCase();
-            if (k === "a" || k === "s") answer(k);
-        });
-        [].forEach.call(document.querySelectorAll(".keys button"), function (b) {
-            b.onclick = function () {
-                answer(b.dataset.k)
-            }
-        });
-        $("go").onclick = start;
-        $("again").onclick = function () {
-            $("end").classList.add("hide");
-            $("start").classList.remove("hide")
-        };
-    })();
+(function(){
+var N=20,TLIM=2000,trials=[],i=0,hits=0,t0=0,active=false,log=[],tm=null;
+var $=function(id){return document.getElementById(id)};
+var opts=$("opts");
+[20,30,40,50].forEach(function(n){
+  var b=document.createElement("button");b.textContent=n;if(n===N)b.className="sel";
+  b.onclick=function(){N=n;[].forEach.call(opts.children,function(c){c.className=""});b.className="sel"};
+  opts.appendChild(b);
+});
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function star(cx,cy,R){var r=R*0.45,p=[];for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,d=k%2?r:R;p.push((cx+d*Math.cos(a)).toFixed(1)+","+(cy+d*Math.sin(a)).toFixed(1))}return '<polygon points="'+p.join(" ")+'" fill="var(--dot)"/>'}
+function figure(shape,dots){
+  var s='<svg class="fig" viewBox="0 0 100 100" aria-hidden="true">',tri=shape==="triangulo";
+  s+= tri
+    ? '<polygon points="50,6 94,90 6,90" fill="var(--shape)"/>'
+    : '<circle cx="50" cy="50" r="44" fill="var(--shape)"/>';
+  var p= tri ? (dots===2 ? [[38,68],[62,68]] : [[50,50],[36,74],[64,74]])
+             : (dots===2 ? [[38,50],[62,50]] : [[50,34],[36,60],[64,60]]);
+  p.forEach(function(q){s+=star(q[0],q[1],10)});
+  return s+'</svg>';
+}
+function keyShape(t){return t.shape==="triangulo"?"b":"n"}
+function keyDots(t){return t.dots===2?"b":"n"}
+function expected(t){return t.pos==="top"?keyShape(t):keyDots(t)}
+function other(t){return t.pos==="top"?keyDots(t):keyShape(t)}
+function clear(){["top","bot"].forEach(function(p){$(p).querySelectorAll(".fig,.fix").forEach(function(e){e.remove()})})}
+function put(pos,html){var d=document.createElement("div");d.innerHTML=html;$(pos==="top"?"top":"bot").appendChild(d.firstChild)}
+function start(){
+  trials=[];for(var k=0;k<N;k++)trials.push({pos:rnd(["top","bot"]),shape:rnd(["triangulo","circulo"]),dots:rnd([2,3])});
+  i=0;hits=0;log=[];
+  $("start").classList.add("hide");$("end").classList.add("hide");$("game").classList.remove("hide");
+  next();
+}
+function next(){
+  clear();active=false;
+  $("cnt").textContent=(i+1)+" / "+N;$("sc").textContent="Aciertos: "+hits;
+  var bar=$("bar");bar.style.transition="none";bar.style.width="100%";
+  put("top",'<span class="fix">+</span>');put("bot",'<span class="fix">+</span>');
+  setTimeout(function(){
+    clear();var t=trials[i];
+    put(t.pos,figure(t.shape,t.dots));
+    void bar.offsetWidth;
+    bar.style.transition="width "+TLIM+"ms linear";bar.style.width="0%";
+    t0=performance.now();active=true;
+    tm=setTimeout(function(){if(active){clear();answer(null)}},TLIM);
+  },500+Math.random()*400);
+}
+function answer(k){
+  if(!active)return;active=false;clearTimeout(tm);
+  var rt=performance.now()-t0,t=trials[i],ok=(k!==null&&k===expected(t));
+  if(ok)hits++;
+  log.push({pos:t.pos,ok:ok,rt:rt,miss:k===null,
+    sw:i>0?(trials[i-1].pos!==t.pos):null,
+    rerr:(k!==null&&!ok&&k===other(t)),
+    early:(k!==null&&rt<250)});
+  var box=$("box");box.classList.add(ok?"flash-ok":"flash-bad");
+  setTimeout(function(){
+    box.classList.remove("flash-ok","flash-bad");
+    i++;if(i<N)next();else finish();
+  },250);
+}
+function acc(a){return a.length?a.filter(function(x){return x.ok}).length/a.length:0}
+function mrt(a){var r=a.filter(function(x){return !x.miss});return r.length?r.reduce(function(s,x){return s+x.rt},0)/r.length:0}
+function cl(v){return Math.max(0,Math.min(100,Math.round(v)))}
+function met(l,v,h){return '<div class="m"><div class="l"><span>'+l+'</span><span>'+v+'</span></div><div class="t"><div class="f" style="width:'+v+'%"></div></div><small>'+h+'</small></div>'}
+function finish(){
+  $("game").classList.add("hide");$("end").classList.remove("hide");
+  var om=log.filter(function(x){return x.miss}).length;
+  var sz=Math.max(1,Math.floor(N/3)),f=log.slice(0,sz),l=log.slice(N-sz);
+  var att=cl(100*(1-om/N)-Math.max(0,acc(f)-acc(l))*50);
+  var rer=log.filter(function(x){return x.rerr}).length,ear=log.filter(function(x){return x.early}).length;
+  var imp=log.filter(function(x){return x.rerr||x.early}).length;
+  var ctl=cl(100*(1-Math.min(1,2*imp/N)));
+  var sw=log.filter(function(x){return x.sw===true}),rp=log.filter(function(x){return x.sw===false});
+  var ac=(sw.length&&rp.length)?acc(rp)-acc(sw):0,rc=(sw.length&&rp.length)?mrt(sw)-mrt(rp):0;
+  var flx=cl(100-Math.max(0,ac)*150-Math.max(0,rc)/10);
+  $("pct").textContent=Math.round(hits/N*100)+"%";
+  $("mets").innerHTML=
+    met("Atención sostenida",att,"Penaliza intentos sin responder y la caída de aciertos al final.")+
+    met("Control de impulsos",ctl,"Penaliza usar la regla equivocada y responder antes de leer la figura.")+
+    met("Flexibilidad",flx,"Qué tanto cuesta cambiar de regla (arriba ↔ abajo).");
+  function row(a,b){return "<tr><td>"+a+"</td><td>"+b+"</td></tr>"}
+  $("tbl").innerHTML=
+    row("Aciertos",hits+" de "+N)+
+    row("Sin responder (tiempo agotado)",om)+
+    row("Errores por regla equivocada",rer)+
+    row("Respuestas anticipadas (&lt; 250 ms)",ear)+
+    row("Costo de cambio · precisión",Math.round(ac*100)+" pts")+
+    row("Costo de cambio · tiempo",Math.round(rc)+" ms")+
+    row("Tiempo medio de respuesta",Math.round(mrt(log))+" ms");
+}
+document.addEventListener("keydown",function(e){
+  var k=e.key.toLowerCase();if(k==="b"||k==="n")answer(k);
+});
+[].forEach.call(document.querySelectorAll(".keys button"),function(b){b.onclick=function(){answer(b.dataset.k)}});
+$("go").onclick=start;
+$("again").onclick=function(){$("end").classList.add("hide");$("start").classList.remove("hide")};
+})();
 </script>
 </body>
 </html>
