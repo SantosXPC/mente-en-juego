@@ -33,6 +33,7 @@ npm start
 python3 -m http.server 8000
 y abrir http://localhost:8000.
 
-Autoría
+Créditos y atribución
 
-• Desarrollo y diseño: Santos Martínez M. (SantosXPC)
+• Desarrollo y diseño: Santos Martínez M. (SantosXPC).
+• Desarrollo asistido por IA: Construido con el apoyo de Claude.
